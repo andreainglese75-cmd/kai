@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import fetch from "node-fetch";
 import {
   buildSystemPrompt,
   checkNotifyTriggers,
@@ -120,9 +119,19 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
 });
 
+process.on("uncaughtException", (err) => {
+  console.error("Errore non gestito:", err);
+});
+process.on("unhandledRejection", (err) => {
+  console.error("Promise rifiutata non gestita:", err);
+});
+
 app.listen(PORT, () => {
   console.log(`Kai backend in ascolto sulla porta ${PORT}`);
+  console.log(`Node version: ${process.version}`);
   if (!GROQ_API_KEY) {
-    console.warn("⚠️  ATTENZIONE: GROQ_API_KEY non impostata. Configura il file .env");
+    console.warn("⚠️  ATTENZIONE: GROQ_API_KEY non impostata. Configura la variabile d'ambiente su Render.");
+  } else {
+    console.log("✓ GROQ_API_KEY configurata correttamente");
   }
 });
